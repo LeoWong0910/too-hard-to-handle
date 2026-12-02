@@ -1,0 +1,16 @@
+{
+  "key.category.toohardtohandle.pranks": "Too Hard To Handle",
+  "key.toohardtohandle.charge": "惡作劇蓄力",
+  "message.toohardtohandle.cooldown": "還在回復中…",
+  "message.toohardtohandle.miss": "你噴了一片空氣。",
+  "message.toohardtohandle.hit_target": "你噴了 %s 一臉！",
+  "message.toohardtohandle.got_hit": "%s 噴了你一臉！",
+  "message.toohardtohandle.demo": "示範：你噴了自己一臉。",
+  "message.toohardtohandle.overuse_title": "好痛…",
+  "message.toohardtohandle.overuse_sub": "今天已經噴了 %s 次，手臂抬不起來（-半格血）",
+  "message.toohardtohandle.remaining": "今天還能噴 %s 次",
+  "subtitles.toohardtohandle.charge_fizz": "惡作劇嘶嘶作響",
+  "subtitles.toohardtohandle.spray_burst": "惡作劇噴射",
+  "subtitles.toohardtohandle.splat_hit": "泡沫糊上臉",
+  "subtitles.toohardtohandle.ready_chime": "惡作劇啵了一聲"
+}

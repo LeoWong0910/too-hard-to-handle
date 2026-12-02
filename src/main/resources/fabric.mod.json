@@ -1,0 +1,37 @@
+{
+	"schemaVersion": 1,
+	"id": "toohardtohandle",
+	"version": "${version}",
+	"name": "Too Hard To Handle",
+	"description": "A multiplayer prank mod: hold the key to charge up, then blast a cone of white particles. Anyone caught in it gets their screen whited out, foam dripping down their face and a nasty nausea debuff. Hitting the ground leaves a dragon-breath-like foam cloud.",
+	"authors": [
+		"Leo Wong"
+	],
+	"contact": {
+		"homepage": "https://github.com/leowong0910/too-hard-to-handle",
+		"issues": "https://github.com/leowong0910/too-hard-to-handle/issues"
+	},
+	"license": "CC0-1.0",
+	"icon": "assets/toohardtohandle/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.leowong0910.toohardtohandle.TooHardToHandle"
+		],
+		"client": [
+			"com.leowong0910.toohardtohandle.client.TooHardToHandleClient"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	},
+	"mixins": [
+		{
+			"config": "toohardtohandle.client.mixins.json",
+			"environment": "client"
+		}
+	]
+}

@@ -1,0 +1,26 @@
+{
+  "charge_fizz": {
+    "subtitle": "subtitles.toohardtohandle.charge_fizz",
+    "sounds": [
+      { "name": "toohardtohandle:charge_fizz", "stream": false, "attenuation_distance": 16 }
+    ]
+  },
+  "spray_burst": {
+    "subtitle": "subtitles.toohardtohandle.spray_burst",
+    "sounds": [
+      { "name": "toohardtohandle:spray_burst", "stream": false, "attenuation_distance": 24 }
+    ]
+  },
+  "splat_hit": {
+    "subtitle": "subtitles.toohardtohandle.splat_hit",
+    "sounds": [
+      { "name": "toohardtohandle:splat_hit", "stream": false, "attenuation_distance": 20 }
+    ]
+  },
+  "ready_chime": {
+    "subtitle": "subtitles.toohardtohandle.ready_chime",
+    "sounds": [
+      { "name": "toohardtohandle:ready_chime", "stream": false, "attenuation_distance": 12 }
+    ]
+  }
+}

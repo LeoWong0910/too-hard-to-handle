@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "package": "com.leowong0910.toohardtohandle.client.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "FirstPersonShakeMixin",
+    "AvatarRenderStateMixin",
+    "AvatarChargingMixin",
+    "PlayerArmPoseMixin",
+    "FirstPersonHandHeightMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
