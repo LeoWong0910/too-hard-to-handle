@@ -57,8 +57,11 @@ java {
 	// If you remove this line, sources will not be generated.
 	withSourcesJar()
 
-	sourceCompatibility = JavaVersion.VERSION_25
-	targetCompatibility = JavaVersion.VERSION_25
+	// Let Gradle pick a JDK 25 instead of hardcoding a path, so the same build works
+	// locally (macOS) and on CI (Linux).
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
 }
 
 jar {
