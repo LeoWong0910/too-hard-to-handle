@@ -11,7 +11,7 @@
 		"homepage": "https://github.com/leowong0910/too-hard-to-handle",
 		"issues": "https://github.com/leowong0910/too-hard-to-handle/issues"
 	},
-	"license": "CC0-1.0",
+	"license": "MIT",
 	"icon": "assets/toohardtohandle/icon.png",
 	"environment": "*",
 	"entrypoints": {

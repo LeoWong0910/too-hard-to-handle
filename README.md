@@ -36,7 +36,7 @@ No damage is dealt on purpose. It is all about the humiliation.
 
 1. Install Fabric Loader for Minecraft 26.3.
 2. Drop [Fabric API](https://modrinth.com/mod/fabric-api) into your `mods/` folder.
-3. Drop `toohardtohandle-1.0.0.jar` into the same `mods/` folder.
+3. Drop `toohardtohandle-1.0.1.jar` into the same `mods/` folder.
 4. **Multiplayer:** the mod must be installed on the server *and* on every client that wants to see the fun.
 
 ## Usage
@@ -89,7 +89,7 @@ Everything is a constant at the top of
 git clone https://github.com/leowong0910/too-hard-to-handle.git
 cd too-hard-to-handle
 ./gradlew build
-# -> build/libs/toohardtohandle-1.0.0.jar
+# -> build/libs/toohardtohandle-1.0.1.jar
 ```
 
 Useful development tasks:
@@ -131,7 +131,8 @@ the server broadcasts to nearby clients.
 
 ## License
 
-CC0-1.0 — do whatever you want with it.
+MIT — see [LICENSE](LICENSE). In short: use it, fork it, ship it in modpacks, sell it if you want,
+as long as you keep the copyright notice and this permission notice with the software.
 
 ## Credits
 
