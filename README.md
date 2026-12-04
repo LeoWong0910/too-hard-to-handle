@@ -19,7 +19,7 @@ No damage is dealt on purpose. It is all about the humiliation.
 | **Pixel-art foam overlay** | Anyone hit gets a smooth 60+ FPS pixel-art overlay: initial white splash flash, radial edge vignette, organic foam blobs, and stratified teardrop gravity drips. |
 | **Animal panic & gross foam** | Hitting animals or mobs deals a half-heart hit impact, makes peaceful mobs panic and flee, applies Nausea II + Slowness, and leaves gross white foam (`SPIT`, `SNOWFLAKE`, `WHITE_SMOKE`) dripping off them for 4 seconds. |
 | **Ground foam cloud** | Hitting a solid block leaves a shrinking dragon's-breath style foam cloud for 3 seconds that inflicts Nausea and Slowness on anyone inside. |
-| **Daily limit (overworld day)** | 3 pranks per in-game overworld day (sleeping overnight resets the count and refills HUD pips). The 4th attempt is refused with a sound, an `OUCH!` title, and half a heart of damage. |
+| **Daily limit (overworld day)** | 3 pranks per in-game overworld day (sleeping overnight resets the count and refills HUD pips). The 4th attempt is refused with a sound, an `OUCH!` title, and configured `overuseDamage` (default half a heart). |
 | **Expressive layered audio** | Accelerating high-pitched slime-step charging rhythm layered with custom `charge_fizz.ogg`, followed by a punchy 3-stage cork-pop + pressurized foam burst (`spray_burst.ogg`) and six-layer slime squelch on hit. |
 | **JSON config & hot reload** | Generates `config/toohardtohandle.json` on startup, synced to clients and reloadable live via `/thth reload`. |
 | **Localised** | English, 繁體中文（台灣）, 繁體中文（香港）and 简体中文. |
@@ -137,6 +137,12 @@ The third-person arm pose is driven by `AvatarChargingMixin` + `PlayerArmPoseMix
 
 MIT — see [LICENSE](LICENSE). In short: use it, fork it, ship it in modpacks, sell it if you want,
 as long as you keep the copyright notice and this permission notice with the software.
+
+## Tasks
+
+- ✅ Bugbot: block blasts from spectators / dead players (server + client)
+- ✅ Bugbot: mob cone LOS accepts any clear in-cone aim point (eye or body)
+- ✅ Bugbot: overuse subtitle uses `overuseDamage` (and a no-damage variant)
 
 ## Credits
 

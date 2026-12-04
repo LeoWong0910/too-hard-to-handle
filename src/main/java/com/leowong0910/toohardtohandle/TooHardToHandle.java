@@ -49,6 +49,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.ListIterator;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
@@ -475,6 +476,11 @@ public class TooHardToHandle implements ModInitializer {
         // Always stop the third-person charging arm immediately on blast attempt
         broadcastChargeState(level, attacker, 0.0f);
 
+        // Reject dead / spectator attackers (matches charge-pulse guard; client may still send BlastPayload)
+        if (!attacker.isAlive() || attacker.isSpectator()) {
+            return;
+        }
+
         long readyAt = COOLDOWN_UNTIL.getOrDefault(attacker.getUUID(), 0L);
         if (!ignoreCooldown && now < readyAt) {
             attacker.sendSystemMessage(Component.translatable("message." + MOD_ID + ".cooldown")
@@ -567,9 +573,7 @@ public class TooHardToHandle implements ModInitializer {
             if (alignment < cfg.coneCos) {
                 continue;
             }
-            BlockHitResult los = level.clip(new ClipContext(
-                    eye, victimEye, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, attacker));
-            if (los.getType() == HitResult.Type.BLOCK) {
+            if (!hasClearLineOfSight(level, eye, victimEye, attacker)) {
                 continue;
             }
             playerHits.add(victim);
@@ -585,14 +589,13 @@ public class TooHardToHandle implements ModInitializer {
             Vec3 tCenter = target.getBoundingBox().getCenter();
             double alignEye = coneAlignment(eye, look, tEye);
             double alignCenter = coneAlignment(eye, look, tCenter);
-            Vec3 aimPoint = alignCenter > alignEye ? tCenter : tEye;
-            double bestAlign = Math.max(alignEye, alignCenter);
-            if (bestAlign < cfg.coneCos) {
+            if (Math.max(alignEye, alignCenter) < cfg.coneCos) {
                 continue;
             }
-            BlockHitResult los = level.clip(new ClipContext(
-                    eye, aimPoint, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, attacker));
-            if (los.getType() == HitResult.Type.BLOCK) {
+            // Prefer any in-cone aim point with clear LOS (eye or body), not only the best-aligned one
+            boolean clearLos = (alignEye >= cfg.coneCos && hasClearLineOfSight(level, eye, tEye, attacker))
+                    || (alignCenter >= cfg.coneCos && hasClearLineOfSight(level, eye, tCenter, attacker));
+            if (!clearLos) {
                 continue;
             }
             mobHits.add(target);
@@ -636,6 +639,12 @@ public class TooHardToHandle implements ModInitializer {
             return 1.0;
         }
         return look.dot(delta.scale(1.0 / Math.sqrt(lenSq)));
+    }
+
+    private static boolean hasClearLineOfSight(ServerLevel level, Vec3 from, Vec3 to, Entity attacker) {
+        BlockHitResult los = level.clip(new ClipContext(
+                from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, attacker));
+        return los.getType() != HitResult.Type.BLOCK;
     }
 
     /**
@@ -710,12 +719,24 @@ public class TooHardToHandle implements ModInitializer {
         player.connection.send(new ClientboundSetTitlesAnimationPacket(5, 45, 12));
         player.connection.send(new ClientboundSetTitleTextPacket(
                 Component.translatable("message." + MOD_ID + ".overuse_title").withStyle(ChatFormatting.RED)));
-        player.connection.send(new ClientboundSetSubtitleTextPacket(
-                Component.translatable("message." + MOD_ID + ".overuse_sub", cfg.dailyLimit)));
+        Component subtitle = cfg.overuseDamage > 0.0f
+                ? Component.translatable("message." + MOD_ID + ".overuse_sub",
+                        cfg.dailyLimit, formatHearts(cfg.overuseDamage))
+                : Component.translatable("message." + MOD_ID + ".overuse_sub_nodmg", cfg.dailyLimit);
+        player.connection.send(new ClientboundSetSubtitleTextPacket(subtitle));
         if (cfg.overuseDamage > 0.0f) {
             player.hurtServer(level, level.damageSources().generic(), cfg.overuseDamage);
         }
         LOGGER.debug("Daily prank limit reached for {} (damage={})", player.getName().getString(), cfg.overuseDamage);
+    }
+
+    /** Formats damage points as hearts (2.0 damage = 1 heart) for overuse subtitles. */
+    private static String formatHearts(float damage) {
+        float hearts = damage / 2.0f;
+        if (Math.abs(hearts - Math.rint(hearts)) < 1e-4f) {
+            return Integer.toString(Math.round(hearts));
+        }
+        return String.format(Locale.ROOT, "%.1f", hearts);
     }
 
     /** Computes a muzzle point slightly offset to the player's main hand so particles don't blind the center crosshair. */

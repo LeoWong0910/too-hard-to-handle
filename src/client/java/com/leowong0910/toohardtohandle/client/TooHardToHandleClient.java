@@ -179,7 +179,9 @@ public class TooHardToHandleClient implements ClientModInitializer {
         }
 
         boolean connected = ClientPlayNetworking.canSend(PrankPayloads.BlastPayload.TYPE);
-        boolean holding = chargeKey != null && chargeKey.isDown() && connected && client.gui.screen() == null;
+        boolean canPrank = player.isAlive() && !player.isSpectator();
+        boolean holding = chargeKey != null && chargeKey.isDown() && connected
+                && canPrank && client.gui.screen() == null;
         int targetChargeTicks = Math.max(1, maxChargeTicks);
 
         if (holding && cooldownTicks == 0) {
