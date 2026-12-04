@@ -1,13 +1,15 @@
 package com.leowong0910.toohardtohandle.client;
 
 /**
- * Custom flag carried by AvatarRenderState: is this player currently charging?
+ * Custom charging state carried by AvatarRenderState.
  * Written by AvatarChargingMixin, read by PlayerArmPoseMixin.
  */
 public interface ChargingState {
-    void thth$setCharging(boolean charging, float ratio);
+    void thth$setCharging(float blend, float ratio, boolean leftHanded);
 
-    boolean thth$isCharging();
+    float thth$getBlend();
 
     float thth$getRatio();
+
+    boolean thth$isLeftHanded();
 }

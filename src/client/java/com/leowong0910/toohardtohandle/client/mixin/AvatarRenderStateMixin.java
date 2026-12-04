@@ -1,7 +1,6 @@
 package com.leowong0910.toohardtohandle.client.mixin;
 
 import com.leowong0910.toohardtohandle.client.ChargingState;
-
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -10,23 +9,31 @@ import org.spongepowered.asm.mixin.Unique;
 public class AvatarRenderStateMixin implements ChargingState {
 
     @Unique
-    private boolean thth$charging;
+    private float thth$blend;
     @Unique
     private float thth$ratio;
+    @Unique
+    private boolean thth$leftHanded;
 
     @Override
-    public void thth$setCharging(boolean charging, float ratio) {
-        this.thth$charging = charging;
+    public void thth$setCharging(float blend, float ratio, boolean leftHanded) {
+        this.thth$blend = blend;
         this.thth$ratio = ratio;
+        this.thth$leftHanded = leftHanded;
     }
 
     @Override
-    public boolean thth$isCharging() {
-        return this.thth$charging;
+    public float thth$getBlend() {
+        return this.thth$blend;
     }
 
     @Override
     public float thth$getRatio() {
         return this.thth$ratio;
+    }
+
+    @Override
+    public boolean thth$isLeftHanded() {
+        return this.thth$leftHanded;
     }
 }
