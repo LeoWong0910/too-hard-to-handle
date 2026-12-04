@@ -12,15 +12,16 @@ No damage is dealt on purpose. It is all about the humiliation.
 
 | | |
 |---|---|
-| **Hold-to-charge** | Hold the key (default **G**, rebindable) to charge. Charge leaks away if you let go early. |
-| **Real hand shake** | First person: the hand sinks to the bottom of the screen and shakes with a layered, non-repeating motion that gets wilder as the charge builds. Third person: your arm hangs down and shakes where everyone can see it. |
-| **White particle blast** | A 6.5 block cone of snowflakes, white smoke and poof particles, with a short recoil kick. |
-| **Screen full of foam** | Anyone hit gets a 5 second white overlay: an initial flash, then foam streaks slowly running down the screen. |
-| **Foam on the face** | White particles keep coming off the victim's head for 4 seconds, visible to every nearby player. |
-| **Nausea debuff** | Nausea II for 7 seconds plus Slowness, so they have to stand there and suffer. |
-| **Foam cloud on the ground** | Missing and hitting a block leaves a dragon's-breath style cloud for 3 seconds that shrinks away. Standing in it makes you queasy. |
-| **Daily limit** | 3 pranks per in-game day. The 4th attempt is refused, shows an `OUCH!` title and costs you half a heart. |
-| **Custom sounds** | Hand-synthesised `.ogg` files: fizzing charge, spray burst, wet splat, plus a chaotic six-layer slime squelch on impact. |
+| **Hold-to-charge** | Hold the key (default **G**, rebindable) to charge. Releasing early bleeds the charge away and smoothly retracts your arm for everyone nearby. |
+| **Smooth hand shake (1st & 3rd person)** | Tick-interpolated, FPS-independent animation for both right-handed and left-handed players, including instant local F5 third-person preview. |
+| **Crosshair HUD & daily pips** | Compact frosted bubble-gradient bar directly under the crosshair (clears the attack indicator; configurable back above the hotbar), with cooldown bar, ready flash, and daily remaining pips. |
+| **Line-of-sight white foam blast** | A 6.5 block cone emitted from your main hand with solid-block raycasting (passes through grass/flowers, blocked by walls), hitting players, animals, and mobs. |
+| **Pixel-art foam overlay** | Anyone hit gets a smooth 60+ FPS pixel-art overlay: initial white splash flash, radial edge vignette, organic foam blobs, and stratified teardrop gravity drips. |
+| **Animal panic & gross foam** | Hitting animals or mobs deals a half-heart hit impact, makes peaceful mobs panic and flee, applies Nausea II + Slowness, and leaves gross white foam (`SPIT`, `SNOWFLAKE`, `WHITE_SMOKE`) dripping off them for 4 seconds. |
+| **Ground foam cloud** | Hitting a solid block leaves a shrinking dragon's-breath style foam cloud for 3 seconds that inflicts Nausea and Slowness on anyone inside. |
+| **Daily limit (overworld day)** | 3 pranks per in-game overworld day (sleeping overnight resets the count and refills HUD pips). The 4th attempt is refused with a sound, an `OUCH!` title, and half a heart of damage. |
+| **Expressive layered audio** | Accelerating high-pitched slime-step charging rhythm layered with custom `charge_fizz.ogg`, followed by a punchy 3-stage cork-pop + pressurized foam burst (`spray_burst.ogg`) and six-layer slime squelch on hit. |
+| **JSON config & hot reload** | Generates `config/toohardtohandle.json` on startup, synced to clients and reloadable live via `/thth reload`. |
 | **Localised** | English, 繁體中文（台灣）, 繁體中文（香港）and 简体中文. |
 
 ---
@@ -29,14 +30,14 @@ No damage is dealt on purpose. It is all about the humiliation.
 
 * **Minecraft 26.3**
 * **Fabric Loader** 0.20.1 or newer
-* **Fabric API** (any version matching 26.3)
+* **Fabric API** (`0.167.0+26.3` or matching 26.3)
 * **Java 25**
 
 ## Installation
 
 1. Install Fabric Loader for Minecraft 26.3.
 2. Drop [Fabric API](https://modrinth.com/mod/fabric-api) into your `mods/` folder.
-3. Drop `toohardtohandle-1.0.1.jar` into the same `mods/` folder.
+3. Drop `toohardtohandle-1.1.0+mc26.3.jar` into the same `mods/` folder.
 4. **Multiplayer:** the mod must be installed on the server *and* on every client that wants to see the fun.
 
 ## Usage
@@ -45,43 +46,46 @@ No damage is dealt on purpose. It is all about the humiliation.
 |---|---|
 | Charge | Hold **G** (change it in *Options → Controls → Key Binds → Too Hard To Handle*) |
 | Fire | Automatic when the charge bar is full |
-| Aim | At players, or at the ground for a foam cloud |
+| Aim | At players or animals/mobs (line-of-sight checked), or at blocks for a lingering foam cloud |
 
-A charge bar appears above the hotbar while charging; a thin line underneath shows the cooldown.
-Action bar messages tell you how many pranks you have left today.
+While charging or cooling down, a compact foam bar and daily remaining pips appear just below the crosshair.
+Single merged Action Bar messages show hit/miss results along with your remaining daily uses.
 
 ## Commands
 
-All of these require cheats / operator permissions.
-
-| Command | Description |
-|---|---|
-| `/thth demo` | Prank yourself — full white overlay, foam and debuffs. Handy for previewing the effect. |
-| `/thth blast` | Fire once immediately, ignoring the cooldown (still counts against the daily limit). |
-| `/thth stress <1-10>` | Fire N times in a row. Used to test the daily-limit punishment. |
-| `/ththshake` | Client-side: preview the hand shake for 10 seconds without holding a key. |
-
-## Configuration
-
-Everything is a constant at the top of
-`src/main/java/com/leowong0910/toohardtohandle/TooHardToHandle.java`:
-
-| Constant | Default | Meaning |
+| Command | Permission | Description |
 |---|---|---|
-| `CHARGE_TICKS` | `40` | Ticks of holding for a full charge (20 = 1 second) |
-| `COOLDOWN_TICKS` | `60` | Cooldown after firing |
-| `BLAST_RANGE` | `6.5` | Cone range in blocks |
-| `CONE_COS` | `0.90` | Cosine of the cone half-angle (~25°, higher = narrower) |
-| `BURST_PARTICLES` | `60` | Particles per blast |
-| `HIT_BLUR_TICKS` | `100` | How long the victim's screen stays white |
-| `HIT_BLUR_OPACITY` | `0.92` | Maximum opacity of the white overlay |
-| `HIT_NAUSEA_TICKS` / `HIT_NAUSEA_AMPLIFIER` | `140` / `1` | Nausea duration / level |
-| `HIT_SLOWNESS_TICKS` | `70` | Slowness duration |
-| `HIT_FOAM_TICKS` | `80` | Face-foam particle duration |
-| `CLOUD_DURATION_TICKS` / `CLOUD_RADIUS` | `60` / `2.2` | Ground foam cloud lifetime and radius |
-| `DAILY_LIMIT` | `3` | Pranks per in-game day |
-| `HAND_DROP_BASE` / `HAND_DROP_EXTRA` | `0.40` / `0.28` | How far the first-person hand sinks |
-| `THIRD_PERSON_ARM_XROT` / `THIRD_PERSON_ARM_ZROT` | `-0.40` / `-0.22` | Third-person arm pose |
+| `/thth status` | All players | Check remaining daily pranks and current cooldown. |
+| `/thth demo` | Operator (level 2) | Prank yourself — full foam overlay, face splash, particles, and debuffs. |
+| `/thth blast` | Operator (level 2) | Fire once immediately, ignoring cooldown (still counts against daily limit). |
+| `/thth stress <1-10>` | Operator (level 2) | Fire N times in a row to test the daily-limit punishment. |
+| `/thth reset [player]` | Operator (level 2) | Reset daily prank count and cooldown for yourself or a target player. |
+| `/thth reload` | Operator (level 2) | Reload `config/toohardtohandle.json` and sync settings to online players. |
+| `/ththshake` | Client-side | Preview the hand shake for 10 seconds without holding a key. |
+
+## Configuration (`config/toohardtohandle.json`)
+
+Generated automatically on first launch and editable without recompiling. Run `/thth reload` in-game to apply changes immediately.
+
+| Key | Default | Meaning |
+|---|---|---|
+| `chargeTicks` | `40` | Ticks of holding for a full charge (`20` = 1 second) |
+| `cooldownTicks` | `60` | Cooldown ticks after firing |
+| `dailyLimit` | `3` | Pranks per overworld day (`0` = unlimited) |
+| `overuseDamage` | `1.0` | Damage dealt when exceeding `dailyLimit` (`1.0` = half a heart, `0` = no damage) |
+| `blastRange` | `6.5` | Cone range in blocks |
+| `coneCos` | `0.90` | Cosine of cone half-angle (~25°, higher = narrower) |
+| `burstParticles` | `60` | Particles per blast |
+| `hitBlurTicks` | `100` | How long the victim's foam overlay lasts |
+| `hitBlurOpacity` | `0.92` | Maximum opacity of the foam overlay |
+| `hitNauseaTicks` / `hitNauseaAmplifier` | `140` / `1` | Nausea duration / level (`1` = Nausea II) |
+| `hitSlownessTicks` | `70` | Slowness duration |
+| `hitFoamTicks` | `80` | Lingering white foam particle duration |
+| `mobHitDamage` | `1.0` | Hit damage on animals/mobs (`1.0` = half a heart, `0` = no damage) |
+| `cloudDurationTicks` / `cloudRadius` | `60` / `2.2` | Ground foam cloud lifetime and radius |
+| `handDropBase` / `handDropExtra` | `0.38` / `0.26` | How far the first-person hand sinks |
+| `thirdPersonArmXRot` / `thirdPersonArmZRot` | `-0.40` / `-0.22` | Third-person dominant arm pose |
+| `hudBelowCrosshair` | `true` | Place HUD below crosshair (`false` moves it above the hotbar) |
 
 ## Building from source
 
@@ -89,7 +93,7 @@ Everything is a constant at the top of
 git clone https://github.com/leowong0910/too-hard-to-handle.git
 cd too-hard-to-handle
 ./gradlew build
-# -> build/libs/toohardtohandle-1.0.1.jar
+# -> build/libs/toohardtohandle-1.1.0.jar
 ```
 
 Useful development tasks:
@@ -99,35 +103,35 @@ Useful development tasks:
 ./gradlew runDatagen   # headless smoke test
 ```
 
-The Gradle build expects **JDK 25** (see `org.gradle.java.home` in `gradle.properties`).
+The Gradle toolchain expects **JDK 25** (configured automatically via `toolchain.languageVersion = 25` in `build.gradle`, or set `JAVA_HOME` to JDK 25).
 
 ## Project structure
 
 ```
 src/main/java/com/leowong0910/toohardtohandle/
-  TooHardToHandle.java          server side: packets, cone hit detection, effects, daily limit
-  network/PrankPayloads.java    three record-based packets (charge pulse, blast, hit)
+  TooHardToHandle.java          server side: packets, LOS cone hit detection, audio, effects, daily limit, commands
+  config/PrankConfig.java       JSON configuration (config/toohardtohandle.json) + validation & hot reload
+  network/PrankPayloads.java    five record-based packets (charge pulse, blast, charge state, hit, sync state)
 src/client/java/com/leowong0910/toohardtohandle/client/
-  TooHardToHandleClient.java    key binding, charge logic, HUD (bars + white overlay), face particles
-  OtherPlayerCharge.java        tracks which other players are charging
-  ChargingState.java            duck interface used to pass the flag through render states
-  mixin/                        first-person hand pose, third-person arm pose
+  TooHardToHandleClient.java    key binding, tick-interpolated charge/recoil state, sync, face particles
+  PrankHudRenderer.java         crosshair charge/cooldown bar, daily pips, procedural pixel-art foam overlay
+  OtherPlayerCharge.java        smooth third-person charge blend/retract tracker for nearby players
+  ChargingState.java            duck interface used to pass blend, ratio, and handedness through render states
+  mixin/                        first-person hand pose/shake, third-person dominant arm pose
 src/main/resources/assets/toohardtohandle/
   lang/                         en_us, zh_tw, zh_hk, zh_cn
-  sounds/                       generated .ogg files
+  sounds/                       custom synthesized .ogg files
 ```
 
 ### How the animation works on 26.3
 
 Minecraft 26.3 renders the first-person hand from a render state and no longer has a `HeldItemRenderer`,
-so the hand motion is applied in two places:
+so the hand motion is applied cleanly in two non-overlapping places:
 
-* `FirstPersonHandHeightMixin` lowers `mainHandHeight` / `xBob` / `yBob` in the render state
-* `FirstPersonShakeMixin` adds the layered shake (and the recoil kick) to the `PoseStack` right before
-  `FirstPersonHandsAndItemsRenderer.submitHandsWithItems` submits the hands
+* `FirstPersonHandHeightMixin` lowers `mainHandHeight` / `oldMainHandHeight` and adds view bob using tick-interpolated blend weights
+* `FirstPersonShakeMixin` adds lateral pull-in, 3D multi-frequency wrist shake, continuous thump pulses, and recoil kick to the `PoseStack` right before `FirstPersonHandsAndItemsRenderer.submitHandsWithItems`
 
-The third-person arm is posed in `PlayerArmPoseMixin` (`PlayerModel.setupAnim`), driven by a charge flag
-the server broadcasts to nearby clients.
+The third-person arm pose is driven by `AvatarChargingMixin` + `PlayerArmPoseMixin` (`PlayerModel.setupAnim`), mirroring automatically for left-handed players and reading local state directly in F5.
 
 ## License
 

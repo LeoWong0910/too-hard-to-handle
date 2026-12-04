@@ -10,31 +10,19 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState;
 import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.HumanoidArm;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * First-person "bottle shaking" animation.
- *
- * MC 26.3 has no HeldItemRenderer, so we hook FirstPersonHandsAndItemsRenderer.submitHandsWithItems
- * and offset/rotate the PoseStack right before submission.
- *
- * The realism comes from four things:
- *  1. Three incommensurate frequencies (1.0 / 2.31 / 0.767) plus a little grain, so it never looks like a plain sine wave.
- *  2. A "thump" impulse every 5 ticks, synced with the server-side fizz, so it looks like a real shake.
- *  3. While charging the hand is pulled towards the body (-Z) and slightly down (-Y), as if gripping the bottle.
- *  4. A short reversed recoil kick when firing (TooHardToHandleClient.getBlastKick).
- *
- * Amplitude is scaled by pow(charge, 1.35): barely visible at first, genuinely wild when almost full.
+ * First-person 3D bottle-shaking motion and post-blast recoil.
+ * Vertical hand sink is handled solely by FirstPersonHandHeightMixin; this mixin applies
+ * FPS-independent lateral pull-in, multi-frequency wrist rotation, smooth thump pulses, and recoil.
  */
 @Mixin(FirstPersonHandsAndItemsRenderer.class)
 public class FirstPersonShakeMixin {
-
-    private static boolean loggedOnce;
-    /** Smoothed sink amount, so the hand does not pop when a charge starts. */
-    private static float smoothLower;
 
     @Inject(method = "submitHandsWithItems", at = @At("HEAD"))
     private void toohardtohandle$shake(
@@ -45,12 +33,9 @@ public class FirstPersonShakeMixin {
             FirstPersonHandsAndItemsRenderState handState,
             CallbackInfo ci
     ) {
-        boolean shaking = TooHardToHandleClient.isShaking();
-        float kick = TooHardToHandleClient.getBlastKick();
-
-        if (!shaking && kick <= 0.0f) {
-            loggedOnce = false;
-            smoothLower = 0.0f;
+        float blend = TooHardToHandleClient.getSmoothHandBlend(tickDelta);
+        float kick = TooHardToHandleClient.getSmoothBlastKick(tickDelta);
+        if (blend <= 0.001f && kick <= 0.001f) {
             return;
         }
 
@@ -58,59 +43,45 @@ public class FirstPersonShakeMixin {
         if (player == null) {
             return;
         }
-        if (shaking && !loggedOnce) {
-            loggedOnce = true;
-            TooHardToHandleClient.logShakeApplied();
-        }
 
+        float side = player.getMainArm() == HumanoidArm.LEFT ? -1.0f : 1.0f;
         float time = player.tickCount + tickDelta;
 
-        if (shaking) {
-            float charge = TooHardToHandleClient.getChargeRatio();
-            // Even at 0 charge it has to be visible (0.30), growing to 1.0 at full charge
+        if (blend > 0.001f) {
+            float charge = TooHardToHandleClient.getSmoothChargeRatio(tickDelta);
             float force = 0.30f + (float) Math.pow(charge, 1.15) * 0.70f;
 
-            // ---- Base pose: while charging the hand sinks to the lower part of the screen (smoothly, no snapping) ----
-            smoothLower += ((com.leowong0910.toohardtohandle.TooHardToHandle.HAND_DROP_BASE
-                    + force * com.leowong0910.toohardtohandle.TooHardToHandle.HAND_DROP_EXTRA) - smoothLower) * 0.40f;
-            float lower = smoothLower;
-            float pullIn = (0.03f + force * 0.06f);
+            // Continuous sine thump synced with the accelerating charge pulse cadence (no integer-tick stepping)
+            float cadence = charge < 0.35f ? 4.0f : (charge < 0.70f ? 3.0f : 2.0f);
+            float thump = 0.5f + 0.5f * Mth.sin(time * (Mth.TWO_PI / cadence));
+            float pullIn = blend * (0.03f + force * 0.06f);
 
-            // Three frequencies (the 0.55 factor brings "radians per tick" down to a sane speed)
             float base = 1.9f + force * 2.1f;
-            float s1 = Mth.sin(time * base * 0.55f);                     // primary
-            float s2 = Mth.sin(time * base * 2.31f * 0.55f + 1.7f);      // harmonic (non-integer ratio -> irregular)
-            float s3 = Mth.cos(time * base * 0.767f * 0.55f + 0.9f);     // slow sway
-            float grain = Mth.sin(time * 7.13f) * Mth.cos(time * 3.71f); // hand-tremor grain
+            float s1 = Mth.sin(time * base * 0.55f);
+            float s2 = Mth.sin(time * base * 2.31f * 0.55f + 1.7f);
+            float s3 = Mth.cos(time * base * 0.767f * 0.55f + 0.9f);
+            float grain = Mth.sin(time * 7.13f) * Mth.cos(time * 3.71f);
 
-            // One "thump" every 5 ticks, synced with the ChargePulsePayload fizz
-            int beat = player.tickCount % 5;
-            float thump = beat < 2 ? (1.0f - beat / 2.0f) : 0.0f;
+            float ampY = blend * force * (0.028f + 0.040f * thump);
+            float dy = (s1 * 0.62f + s2 * 0.38f + grain * 0.10f) * ampY - blend * force * 0.018f;
+            float dx = side * blend * (s2 * 0.55f + s3 * 0.45f) * force * 0.020f;
+            float dz = -pullIn - blend * (force * 0.020f + thump * force * 0.010f);
 
-            // Position: mostly vertical (shaking), a bit horizontal, overall pulled in and down
-            float ampY = force * (0.030f + 0.045f * thump);
-            float dy = (s1 * 0.62f + s2 * 0.38f + grain * 0.10f) * ampY - force * 0.022f;
-            float dx = (s2 * 0.55f + s3 * 0.45f) * force * 0.020f;
-            float dz = -(force * 0.020f) - thump * force * 0.010f;
+            float roll = side * blend * (s1 * 0.70f + s3 * 0.30f) * (2.0f + force * 14.0f) * (1.0f + thump * 0.45f);
+            float pitch = blend * (s2 * 0.60f + s1 * 0.40f) * (1.5f + force * 8.5f) * (1.0f + thump * 0.35f);
+            float yaw = side * blend * (s3 * (0.8f + force * 5.0f) * 0.5f + grain * force * 1.5f);
 
-            // Rotation: wrist roll is the biggest, then pitch, then yaw (how a real hand shakes a held object)
-            float roll = (s1 * 0.70f + s3 * 0.30f) * (2.0f + force * 15.0f) * (1.0f + thump * 0.55f);
-            float pitch = (s2 * 0.60f + s1 * 0.40f) * (1.5f + force * 9.0f) * (1.0f + thump * 0.45f);
-            float yaw = s3 * (0.8f + force * 5.0f) * 0.5f + grain * force * 1.5f;
-
-            // Sink first (that is the main pose), then layer the shake on top
-            matrices.translate(dx, dy - lower, dz - pullIn);
+            matrices.translate(dx, dy, dz);
             matrices.rotateDegrees(Axis.YP, yaw);
-            matrices.rotateDegrees(Axis.XP, pitch + 12.0f + force * 12.0f);
+            matrices.rotateDegrees(Axis.XP, pitch + blend * (10.0f + force * 10.0f));
             matrices.rotateDegrees(Axis.ZP, roll);
         }
 
-        // Recoil after firing: short, jerks backwards and downwards, then snaps back to zero
-        if (kick > 0.0f) {
-            float e = kick * kick;                 // the closer to 0, the faster it decays
+        if (kick > 0.001f) {
+            float e = kick * kick;
             matrices.translate(0.0f, -0.05f * e, -0.09f * e);
             matrices.rotateDegrees(Axis.XP, -11.0f * e);
-            matrices.rotateDegrees(Axis.ZP, 4.0f * e);
+            matrices.rotateDegrees(Axis.ZP, side * 4.0f * e);
         }
     }
 }
