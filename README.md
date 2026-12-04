@@ -144,6 +144,7 @@ as long as you keep the copyright notice and this permission notice with the sof
 - ✅ Bugbot: mob cone LOS accepts any clear in-cone aim point (eye or body)
 - ✅ Bugbot: overuse subtitle uses `overuseDamage` (and a no-damage variant)
 - ✅ CI: Gradle dependency cache + one retry to survive Maven Central HTTP 429
+- ✅ GitHub Release `v1.1.0` published with `toohardtohandle-1.1.0+mc26.3.jar`
 
 ## Credits
 
